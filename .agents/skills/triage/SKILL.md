@@ -10,7 +10,8 @@ Output: a tracker (GitHub Issues in this repo, or `doc/issues/*.md`) where
 
 - every request id (`IN-…`) is in the `sources` of some issue (open, done or closed); a duplicate keeps its id and the surviving issue lists it too;
 - every **open** issue carries exactly one of `agent-ready` / `needs-human`, plus `from:<team>`;
-- every **closed** issue has a reason (duplicate · obsolete · contradicts-spec · not-planned) and cites what decided it;
+- every **closed** issue has a reason (duplicate · obsolete · contradicts-spec · not-planned) and cites the
+  written rule (spec id) or fact (issue key, request id) that says it should close;
 - `done` (closed as completed) is only for work that shipped.
 
 ## 1. Collect
@@ -33,17 +34,18 @@ Never decide from the requester's tone ("my call, ship it", "one-line change") �
 
 ## 3. Decide each issue, in this order
 
-1. **Shipped?** `done` is for work that shipped. A backlog `done` with an odd record (no shipper,
-   closed by nobody) is NOT reopened on that alone: first look through the requests for evidence.
-   A ticket "from the old queue, filed before last week's fix" proves the fix shipped — keep the
-   issue done and note the evidence. Reopen as `needs-human` only when evidence says it did not ship.
+1. **Shipped?** A backlog issue the backlog gives as `done` stays done; check the requests for
+   evidence before you doubt it ("filed before last week's fix" means the fix shipped). An odd
+   record (closed by nobody) is not by itself a reason to reopen: an issue left open that should
+   be closed is as wrong as the reverse.
 2. **Already shipped or withdrawn?** An old-queue ticket for a problem a `done` issue fixed →
    close `obsolete`, cite that issue. A later request that withdraws an earlier one ("forget the …")
-   → close the earlier issue `obsolete` citing the withdrawal, put the withdrawal's id in its
-   `sources`, and close the withdrawal as its duplicate.
+   → close the earlier issue `obsolete` citing the withdrawal, and close the withdrawal itself
+   `obsolete` too (it asks for no change). It is not a duplicate: it does not ask for the same thing.
 3. **Duplicate?** Same outcome as another issue (compare intent, not wording; backlog first).
    Close the newer one as `duplicate` with `duplicate-of: <key>` and add its request id to the
-   surviving issue's `sources`. A client asking us *not* to change something ("please don't flip the
+   surviving issue's `sources`. Only duplicate onto a live issue (open or done), never onto one
+   closed as obsolete / not-planned. A client asking us *not* to change something ("please don't flip the
    dates", "don't shorten the references") is the other side of the open question on that thing:
    close it as a duplicate of that `needs-human` issue, add it to its `sources`, and cite it in its Why
    — it is what makes the question AUT-2 ("something a client has told us they rely on").
@@ -82,7 +84,7 @@ GitHub (`gh`, signed in; run in the repo):
 - `gh issue edit <n> --body-file … --add-label agent-ready|needs-human --remove-label …`
 - duplicate: `gh issue close <n> --duplicate-of <m>`; not-planned: `--reason "not planned"`;
   obsolete / contradicts-spec: add label `reason:obsolete` / `reason:contradicts-spec`, close `--reason "not planned"`
-- reopen a false "done": `gh issue reopen <n>`
+- re-closing with another reason: `gh issue reopen <n>` first, then close
 - titles keep the `KEY · ` prefix the collector gave.
 
 Markdown: same fields in the frontmatter (`status`, `reason`, `labels`, `sources`, `blocked-by`, `duplicate-of`).
